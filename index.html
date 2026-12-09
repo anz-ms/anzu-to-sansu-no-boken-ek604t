@@ -596,6 +596,26 @@ button.wop{flex:none;min-width:48px}
 @media (min-width:820px){ .map-hero{height:clamp(150px,calc(100vh - 420px),420px)} }
 @media (min-aspect-ratio:1/1){ .ending .plate{max-height:none;overflow:visible} .ending h2{font-size:clamp(26px,4vw,42px);white-space:nowrap} .ending .plate p{line-height:1.7} }
 @media (min-width:820px){ .units-bar small{font-size:15px} }
+/* ===== 12/9 よる：タブレット・Chromebookで 地図の トップの 絵を ひくい 帯に（すごろくの マスを 見やすく）===== */
+.map-hero{height:clamp(120px,19vh,176px)}
+.map-hero .hero-blur{display:none}
+.map-hero .hero-pic{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;object-fit:cover;object-position:var(--pos)}
+.hero-plate{position:absolute;left:auto;right:12px;top:50%;bottom:auto;transform:translateY(-50%);max-width:min(520px,calc(100% - 24px));display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 14px;padding:8px 14px;border-radius:12px;border-top-width:3px;flex-direction:initial}
+.hero-plate .ch-head{grid-column:1 / -1;gap:10px}
+.hero-plate .ch-icon{width:40px;height:40px}
+.hero-plate .ch-label{font-size:14px;letter-spacing:.06em}
+.hero-plate .ch-head h2{font-size:clamp(20px,2.2vw,26px);line-height:1.2;white-space:nowrap}
+.hero-plate .ch-learn{display:flex;flex-direction:row;gap:0;margin:0}
+.hero-plate .ch-learn span{display:none}
+.hero-plate .ch-learn b{font-size:16px;white-space:nowrap}
+.hero-plate .hero-pages{font-size:14px;margin:0;white-space:nowrap}.hero-plate .hero-pages b{font-size:16px}
+@media (max-width:819px){
+  .map-hero{height:auto;display:flex;flex-direction:column}
+  .map-hero .hero-pic{position:relative;inset:auto;width:100%;height:clamp(96px,14vh,120px);max-height:none}
+  .hero-plate{position:relative;left:auto;right:auto;top:auto;transform:none;max-width:none;border-radius:0;border:0;border-top:3px solid var(--c);box-shadow:none;padding:6px 10px;display:grid;grid-template-columns:auto auto}
+  .hero-plate .ch-icon{width:32px;height:32px}
+  .hero-plate .ch-head h2{font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -1355,7 +1375,7 @@ function showChapter(ci, after){
 function pendingPage(){ return Object.keys(PAGE_OF_NODE).find(id=> S.cleared[id] && !S.pages[PAGE_OF_NODE[id]]); }
 // 地図の トップの 一まい絵：いまの 章（チャレンジに ごうかくして まどうしょに かくと つぎの 章へ）。まとめの あとは エンディングの 絵
 function heroIndex(){ let k = 0; while (k < 4 && S.pages[PAGE_ORDER[k]]) k++; return (k===4 && S.pages.goal) ? 5 : k; }
-const HERO_POS = ['50% 38%','40% 45%','38% 42%','45% 45%','45% 40%','55% 40%'];
+const HERO_POS = ['30% 19%','30% 37%','25% 25%','30% 40%','30% 26%','55% 40%']; // 帯に したとき あんずと こはくの 顔が 入る 高さ
 function heroHTML(){
   const k = heroIndex(), pagesN = PAGE_ORDER.filter(x=>S.pages[x]).length;
   const C = k<5 ? CHAPTERS[k] : { label:'エンディング', title:'まどうしょ かんせい！', learning:'3年編へ つづく', image:'ending.png', icon:'node_goal.png', alt:'まどうしょを かかげる あんず' };
