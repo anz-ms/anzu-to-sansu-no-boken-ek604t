@@ -4,6 +4,6 @@
 
 ブラウザで開くだけで遊べます。Chromebookでも遊べます。
 
-- 遊ぶ: https://anz-ms.github.io/anzu-to-sansu-no-boken/
+- 遊ぶ: https://anz-ms.github.io/anzu-to-sansu-no-boken-ek604t/
 
 作: 学びの工房
