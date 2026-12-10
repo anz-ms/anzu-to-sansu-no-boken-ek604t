@@ -1,11 +1,11 @@
 <!doctype html>
-<!-- Created by Mizutani Shunsuke · あんずと算数の冒険 〜2年編〜 -->
+<!-- Created by Shunsuke Mizutani · あんずと算数の冒険 〜2年編〜 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151c1b">
-<meta name="author" content="Mizutani Shunsuke">
+<meta name="author" content="Shunsuke Mizutani">
 <meta name="description" content="見習いあんずと 白紙の魔導書。九九から はじまる 式と計算の 冒険（2年編）">
 <meta name="apple-mobile-web-app-title" content="あんずと算数の冒険">
 <title>あんずと算数の冒険 〜2年編〜</title>
@@ -18,7 +18,7 @@
   --orange:#cf6739; --orange-soft:#fff0df; --gold-soft:#fff3ce;
   --parchment:#f5e8c6; --green:#236d47; --red:#ad493c;
   --area:#e3bf78;
-  font-family:"BIZ UDPGothic","Hiragino Maru Gothic ProN","Yu Gothic","Meiryo",system-ui,sans-serif;
+  font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",system-ui,sans-serif;
   font-weight:600; font-size:16px; -webkit-text-size-adjust:100%;
 }
 *{box-sizing:border-box}
@@ -702,10 +702,7 @@ button.wop{flex:none;min-width:48px}
 .fig.floating svg{height:100%;max-height:100%;width:auto;max-width:45%}
 .ktable button.cell{aspect-ratio:auto;min-height:0;font-size:clamp(15px,1.6vw,20px)}
 .ktable .h{min-height:0}
-@media (min-width:900px){
-  #stage:has(> #ktable){flex-direction:row;justify-content:center;align-items:center;gap:24px}
-  #stage:has(> #ktable)>.story{width:260px;flex:none}
-}
+
 .gcell{width:var(--gc,clamp(32px,7.4vw,44px));height:var(--gc,clamp(32px,7.4vw,44px))}
 .ghelp{font-size:15px;line-height:1.5}
 /* ===== 12/10 1回目：地図の エリアを ひくく（いまの エリアだけ ひらく）・帯の 絵 ===== */
@@ -847,6 +844,58 @@ button.wop{flex:none;min-width:48px}
 /* ひっ算メモが ヒント欄と ならぶとき、板の 右から はみ出さないように */
 .qwork>#fb{flex:1 1 0;min-width:0;width:auto;max-width:none}
 .qwork>.memo{flex:none;max-width:100%}
+
+/* ===== 12/10 iPad Safari・見やすさ ===== */
+html,body{height:100%;height:-webkit-fill-available}
+#app{height:100vh;height:-webkit-fill-available}
+@supports (height:100dvh){ #app{height:100dvh} }
+html.vh #app{height:var(--appH)}
+#stage{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#stage:has(> #ktable){flex-direction:column!important;justify-content:flex-start;align-items:center;gap:8px}
+#stage:has(> #ktable)>.story{flex:none;max-width:100%;text-align:center;margin:0 auto;padding:6px 10px;line-height:1.35}
+#stage:has(> #ktable)>#ktable{flex:none;margin:0 auto}
+.ktable .h{font-size:16px}
+.brand{font-size:15px}
+.brand ruby rt{font-size:11px;letter-spacing:0}
+.ribbon .rn,.ribbon .area-chip{font-size:14px}
+.hero-plate{transform:none!important;top:0;bottom:0;margin:auto 0;height:-webkit-fit-content;height:fit-content;background:#0f1b16;text-shadow:none;-webkit-font-smoothing:antialiased}
+.hero-plate *{text-shadow:none!important}
+@media (max-width:819px){ .hero-plate{top:auto;bottom:auto;margin:0;height:auto} }
+/* 地図 */
+.node .lab{font-size:15px;white-space:nowrap}
+@media (min-width:820px){ .node .lab{font-size:16px} }
+.node.locked{opacity:1}
+.node.locked .disc{filter:grayscale(.6);opacity:.75}
+.node.locked .lab{color:#e9e2cc;background:#0f1b16}
+.node.locked .disc:after{content:"🔒";position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;border-radius:50%;background:#2c3a33;border:2px solid #c9cfc3;font-size:13px;display:grid;place-items:center}
+.area.slim.fogged{opacity:1}
+.area.slim .slim-row strong{font-size:18px;color:#fff3d4}
+.area.slim .slim-row small{font-size:16px;color:#f1e6c8}
+.area.slim.fogged .slim-row{opacity:1}
+/* ことばの もんだい：たんい・こたえ */
+.units-bar{flex-direction:column;align-items:stretch;gap:3px}
+.units-bar small,.units-bar>small{display:block!important;font-size:15px!important;line-height:1.2;text-align:left;color:var(--ink);font-weight:800;padding-left:2px}
+#wout{font-size:30px}
+#wout small{font-size:15px;font-weight:800;color:var(--muted);margin-left:10px;vertical-align:middle}
+.memo-mode{word-break:keep-all;overflow-wrap:anywhere}
+#fb.kside{flex:none;width:100%;max-height:300px;min-height:0;overflow-y:auto;margin:10px 0 0}
+#fb.kside:empty{display:none}
+.star-mode strong{font-size:26px}
+.star-mode span{font-size:18px}
+/* 星の書庫 */
+.star-modes{max-height:none;flex:1 1 auto}
+.star-mode{min-height:0}
+.star-mode .go{align-self:stretch;min-height:52px;margin-top:auto;display:grid;place-items:center;border-radius:12px;background:#e3bf78;color:#1b2a22;font-size:20px;font-weight:900;box-shadow:0 3px 0 #9c7a3a}
+.star-mode small{margin-bottom:6px}
+.star-rule{font-size:16px}
+.star-ranks .sr span,.star-ranks .sr{font-size:16px}
+/* せってい */
+.setting small{font-size:15px;color:#3d514e}
+.set-credit{font-size:14px;color:#5e6f68}
+/* 分かち書きの 文は ことばの とちゅうで 折り返さない */
+.story,.qpanel .story,#fb,.feedback,.k3-q,.stage p{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+/* 1ふえるの ヒントの 図は 大きく 見せる */
+svg.k1fig{height:clamp(190px,38vh,300px);width:auto;max-width:100%}
 </style>
 </head>
 <body>
@@ -1210,6 +1259,15 @@ function arrayFig(cols, rows, opt={}){
   }
   return `<svg viewBox="0 0 ${Math.max(w,180)} ${h+(opt.labels!==false?16:2)}" width="${Math.min(Math.max(w,180)*1.3,520)}">${s}</svg>`;
 }
+// k1：上の b-1れつ オレンジ、さいごの 1れつ 緑「＋a（あと 1れつ）」
+function k1Fig(a, b){
+  const gap = 22, pad = 14, w = pad*2 + a*gap, lw = 168, h = pad*2 + b*gap;
+  let s = groupFrame(pad-2, pad-2, a*gap+4, (b-1)*gap+2, 'or') + groupFrame(pad-2, pad+(b-1)*gap+2, a*gap+4, gap, 'gr');
+  for (let y=0;y<b;y++) for (let x=0;x<a;x++) s += dotSVG(pad+x*gap+gap/2, pad+y*gap+gap/2, y<b-1 ? 'or' : 'gr');
+  s += `<text x="${w+4}" y="${pad+(b-1)*gap+gap/2+6}" font-size="19" font-weight="800" fill="#236d47">＋${a}（あと1れつ）</text>`;
+  if (b>2) s += `<text x="${w+4}" y="${pad+(b-1)*gap/2+6}" font-size="22" font-weight="800" fill="#cf6739">${a}×□</text>`;
+  return `<svg class="k1fig" viewBox="0 0 ${w+lw} ${h}">${s}</svg>`;
+}
 // 色わけの ●（すべて ぬりの ●。区別は かけ算の まとまりごとの うすい 色の わく）
 const DOT_COL = { or:'#cf6739', gr:'#236d47', bl:'#346b8e', pu:'#76549a' };
 const DOT_SOFT = { or:'#fbe1cf', gr:'#d7ecdd', bl:'#d8e6f2', pu:'#e9def3' };
@@ -1335,11 +1393,11 @@ function mkSteps(line1, parts, op, colors){
   return { rows, lines: rows.map(r=> (r[0]+' '+r[1]).trim()), answers:[...vals, fin], parts, op, colors:[...colors, null] };
 }
 const GEN = {
-  k1(){ const a=ri(1,9), b=ri(2,9), v=ri(0,2);
+  k1(){ const a=ri(1,9), b=ri(2,9), v=ri(0,1);
     const base = { src:'k1', hints:[`かける数が 1 ふえると、こたえは かけられる数（${a}）だけ ふえるよ。`, arrayFig(a,b,{hiRow:b-1}), '' ] };
-    if (v===0) return Object.assign(base,{ kind:'num', eq:`${a} × ${b} = ${a} × ${b-1} ＋ □`, ans:a, hints:[base.hints[0], base.hints[1], `こたえは ${a}。${a}×${b-1} に ${a}を たすと ${a}×${b}に なるよ。`] });
-    if (v===1) return Object.assign(base,{ kind:'num', eq:`${a} × ${b} = ${a} × □ ＋ ${a}`, ans:b-1, hints:[`${a} × □ に ${a}を たすと ${a} × ${b}。かける数を 1 へらして みよう。`, base.hints[1], `こたえは ${b-1}。${a}×${b-1} に ${a}を たすと ${a}×${b}。`] });
-    return Object.assign(base,{ kind:'num', story:`${a} × ${b-1} = ${a*(b-1)} です。`, eq:`${a} × ${b} = □`, ans:a*b, hints:[base.hints[0], base.hints[1], `こたえは ${a*b}。${a*(b-1)} ＋ ${a} = ${a*b}。`] });
+    if (v===1) return Object.assign(base,{ kind:'num', eq:`${a} × ${b} = ${a} × □ ＋ ${a}`, disp:`${a} × ${b} = {or:${a} × □} {gr:＋ ${a}}`, ans:b-1,
+      hints:[k1Fig(a,b), `オレンジの れつは いくつ あるかな？ ${b}れつから 1れつ へらすと…`, `こたえは ${b-1}。${a}×${b-1} に ${a}を たすと ${a}×${b}。`] });
+    return Object.assign(base,{ kind:'num', eq:`${a} × ${b} = ${a} × ${b-1} ＋ □`, ans:a, hints:[base.hints[0], base.hints[1], `こたえは ${a}。${a}×${b-1} に ${a}を たすと ${a}×${b}に なるよ。`] });
   },
   k2(){ let a=ri(1,9), b=ri(1,9); if (a===b) b = b%9+1; const v=ri(0,2);
     const fig = `<div class="row">${arrayFig(a,b,{labels:false})}${arrayFig(b,a,{labels:false})}</div>`;
@@ -1647,7 +1705,7 @@ function showTitle(){
         <button class="btn primary" id="go">${cont ? 'つづきから' : 'はじめる'}</button>
         ${cont ? '<button class="btn ghost" id="book">まどうしょを ひらく</button>' : ''}
         <button class="btn ghost" id="howto">あそびかた</button>
-      </div></div><p class="title-credit">Created by Mizutani Shunsuke</p></section></main>`);
+      </div></div><p class="title-credit">Created by Shunsuke Mizutani</p></section></main>`);
   bindTop();
   $('#go').onclick = ()=>{ S.started = true; save(); showMap(); };
   if (cont) $('#book').onclick = showBook;
@@ -1845,7 +1903,7 @@ function renderQ(){
   const canHint = s.mode==='learn';
   const hintBtn = canHint ? `<button class="kohaku-btn" id="hintbtn">${img('kohaku_hint.png','','こはく')}ヒント</button>` : '';
   // ことばの もんだいは、テンキーの すぐ上に「たんい」を えらぶ ボタン（しきの □は 問題の 中で 光る）
-  const unitsBar = q.kind==='word' ? `<div class="units-bar"><small>たん<br>い</small><div class="units" role="group" aria-label="こたえの たんい">${q.unitOptions.map(u=>`<button type="button" class="unit" data-u="${esc(u)}" aria-pressed="false">${esc(u)}</button>`).join('')}</div></div>` : '';
+  const unitsBar = q.kind==='word' ? `<div class="units-bar"><small>たんい</small><div class="units" role="group" aria-label="こたえの たんい">${q.unitOptions.map(u=>`<button type="button" class="unit" data-u="${esc(u)}" aria-pressed="false">${esc(u)}</button>`).join('')}</div></div>` : '';
   s.st = q.steps ? { vals: q.steps.answers.map(()=> ''), act:0, ng:new Set() } : null;
   if (memo) s.memo = memoInit(q);
   else s.memo = null;
@@ -1865,6 +1923,8 @@ function renderQ(){
   if (q.kind==='word') bindWord(q);
   if (s.memo){ placeMemo(); bindMemo(); }
   if (q.kind==='tap') bindTap(q);
+  // 九九の 表：ヒント・メッセージは 右の らん（表の 下を あけない）
+  if (q.src==='k3'){ const fb = $('#fb'), qb = app.querySelector('.qbottom'); if (fb && qb){ fb.classList.add('kside'); qb.appendChild(fb); } }
   if (q.kind==='group' && !q.grouped) bindGroup(q);
   if (canHint) $('#hintbtn').onclick = ()=> showHint(true);
   const nb = $('#nextbtn'); if (nb) nb.onclick = ()=>{ if (!nb.disabled) nextQ(); };
@@ -1878,11 +1938,17 @@ function fitStage(){
   // 九九の 表：マスの 大きさを 高さに あわせる（40〜56px）
   const kt = $('#ktable');
   if (kt){ kt.style.width = ''; kt.style.gridAutoRows = '';
-    const row = getComputedStyle(st).flexDirection === 'row';
-    const others = row ? 0 : [...st.children].filter(c=>c!==kt).reduce((t,c)=> t + c.getBoundingClientRect().height + 6, 0);
-    const avail = st.clientHeight - others - 4;
-    const cell = Math.max(40, Math.min(56, Math.floor((avail - 9*2) / 10)));
-    kt.style.gridAutoRows = cell + 'px'; kt.style.width = (cell*10 + 9*2) + 'px'; }
+    // 問題文は いつも 上（表と おなじ はば）、表は その 下。見えている 高さから マスを きめる（40〜56px、きびしい ときは 36pxまで）
+    const sib = [...st.children].filter(c=>c!==kt && !c.classList.contains('floating'));
+    const wmax = Math.floor((st.clientWidth - 8 - 9*2) / 10);
+    let cell = 56;
+    for (; cell >= 36; cell--){ if (cell > wmax) continue;
+      const tw = cell*10 + 9*2; sib.forEach(c=> c.style.width = tw + 'px');
+      const others = sib.reduce((t,c)=> t + c.getBoundingClientRect().height + 8, 0);
+      if (cell*10 + 9*2 + others + 6 <= st.clientHeight || cell === 36) break; }
+    cell = Math.max(36, Math.min(cell, wmax));
+    kt.style.gridAutoRows = cell + 'px'; kt.style.width = (cell*10 + 9*2) + 'px'; sib.forEach(c=> c.style.width = (cell*10 + 9*2) + 'px');
+    st.classList.toggle('kscroll', st.scrollHeight > st.clientHeight + 1); }
   // まとまりの ●：はみ出すときは 小さく（32pxまで）
   const gg = $('#ggrid');
   if (gg){ let c = 44; st.style.setProperty('--gc', c+'px'); let k = 0;
@@ -1947,7 +2013,16 @@ function lockLayout(){
   const hs = [...els].map(e=> e.getBoundingClientRect().height);
   els.forEach((e,i)=> e.style.height = hs[i] + 'px');
 }
-let fitTimer = null; window.addEventListener('resize', ()=>{ clearTimeout(fitTimer); fitTimer = setTimeout(()=>{ placeMemo(); fitEqs(); fitStage(); lockLayout(); }, 80); });
+// iPad Safari：見えている 高さを はかって --appH に（ツールバーの 出し入れ・回転・フォント読みこみで 計りなおす）
+function setAppH(){ const vv = window.visualViewport; const h = (vv && vv.scale < 1.01) ? vv.height : window.innerHeight;
+  if (h > 200){ document.documentElement.style.setProperty('--appH', Math.round(h) + 'px'); document.documentElement.classList.add('vh'); } }
+setAppH();
+let fitTimer = null; function refit(){ setAppH(); clearTimeout(fitTimer); fitTimer = setTimeout(()=>{ setAppH(); if ($('#stage')){ placeMemo(); fitEqs(); fitStage(); lockLayout(); } }, 80); }
+window.addEventListener('resize', refit);
+window.addEventListener('orientationchange', ()=>{ refit(); setTimeout(refit, 350); });
+if (window.visualViewport) visualViewport.addEventListener('resize', refit);
+window.addEventListener('load', refit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 function keypadHTML(){
   return `<div class="keypad" id="pad">${[7,8,9,4,5,6,1,2,3].map(d=>`<button class="key" data-d="${d}">${d}</button>`).join('')}<button class="key del" data-d="del">けす</button><button class="key" data-d="0">0</button><button class="key go" data-d="go" id="gokey">こたえる</button></div>`;
 }
@@ -2082,7 +2157,7 @@ function memoModeText(){
   const m = Q && Q.memo, md = $('#memomode'); if (!m || !md) return;
   const box = m.blank==='c' ? 'こたえ' : 'あいている マス';
   if (m.sel) md.textContent = m.sel[0]==='k' ? 'くりの メモを 書いて いるよ' : `${box}を 書いて いるよ`;
-  else if (m.word && (!m.rows.a || !m.rows.b || !m.op)) md.textContent = '「しき」を 入れると ここに 出るよ';
+  else if (m.word && (!m.rows.a || !m.rows.b || !m.op)) md.textContent = 'しきを 入れると 出るよ';
   else md.textContent = `${m.op==='−' ? 'くり下がり' : 'くり上がり'}と ${box}を 書こう`;
 }
 // せまい 画面は テンキーの 上（「ひっ算メモ」ボタンで ひらく）、ひろい 画面は 問題の 板の あいた ところ
@@ -2126,7 +2201,7 @@ function wordFormHTML(q){
   return `<div class="wform">
     <div class="wrow"><span class="wlabel">しき</span>${f('a')}${op}${f('b')}<span class="wop">＝</span>${f('c')}</div>
     ${q.op==='×' ? '' : '<p class="wmsg ophelp" id="ophelp" style="color:var(--muted);margin:-4px 0 0">「？」を タップして ＋か −に しよう</p>'}
-    <div class="wans"><span class="wlabel">こたえ（たんいつき）</span><output id="wout">—</output></div>
+    <div class="wans"><span class="wlabel">こたえ（たんいつき）</span><output id="wout">□<small>たんいを えらんでね</small></output></div>
     <p class="wmsg" id="wmsg" role="status"></p></div>`;
 }
 function bindWord(q){
@@ -2140,7 +2215,7 @@ function drawWord(){
   'abc'.split('').forEach(k=>{ const b = $('#wf-'+k); if (!b) return; b.textContent = w[k]; b.classList.toggle('act', w.act===k && s.go==='answer'); b.classList.toggle('ng', !!w.ng[k]); });
   const op = $('#wop'); if (op){ op.textContent = w.op || '？'; op.classList.toggle('set', !!w.op); op.style.borderColor = w.ng.op ? '#c47a60' : ''; const oh = $('#ophelp'); if (oh) oh.hidden = !!w.op; }
   app.querySelectorAll('.unit').forEach(b=>{ b.setAttribute('aria-pressed', String(b.dataset.u===w.unit)); b.classList.toggle('ng', !!w.ng.unit && b.dataset.u===w.unit); });
-  const out = $('#wout'); if (out) out.textContent = (w.c!=='' ? w.c : '—') + (w.unit ? ' ' + w.unit : '');
+  const out = $('#wout'); if (out){ if (w.unit) out.textContent = (w.c!=='' ? w.c : '□') + ' ' + w.unit; else out.innerHTML = `${w.c!=='' ? esc(String(w.c)) : '□'}<small>たんいを えらんでね</small>`; }
   showAwin(); refreshGo(); fitEqs(); memoSync();
 }
 function wordDigit(q, d){
@@ -2378,7 +2453,7 @@ function renderHint(level, view){
   } else body = sq(h);
   if (q.kind==='word' && Q.lastWord && !Q.lastWord.ok && v < 3){ const t = wordHintText(Q.lastWord); if (t) body = `<b>${t}</b> ` + body; }
   if (v===3){ ghostAnswers(q); if (q.kind==='word') body = `ただしい しき <b>${esc(wordRightEq(q))}</b>　こたえ <b>${q.ans} ${esc(q.unit)}</b>` + (h ? '<br>'+sq(h) : ''); }
-  const label = v===3 ? 'こたえと とき方' : v===2 ? 'ヒント2' : 'ヒント1';
+  const label = v===3 ? 'こたえと とき方' : 'ヒント';
   const nav = (v>1 ? `<button type="button" class="hnav" id="hprev">◀ まえの ヒント</button>` : '') + (v<lv ? `<button type="button" class="hnav" id="hnext">つぎの ヒント ▶</button>` : '');
   fb.className = 'feedback hint';
   fb.innerHTML = `${img('kohaku_hint.png','','こはく')}<div class="fx"><b class="hl">こはくの ${label}</b> ${body}</div>${nav ? `<div class="hnavs">${nav}</div>` : ''}`;
@@ -2779,8 +2854,8 @@ function startStar(msg){
       <p class="hero-pages">★ <b>${starCount()}</b>こ　${nx!=null ? `あと ${nx-(sc.score||0)}点で「${esc(CONFIG.star.rankNames[rk+1])}」` : 'さいこうの しょうごう！'}</p></div></section>
     ${msg ? `<p class="star-msg">${esc(msg)}</p>` : ''}
     <div class="star-modes">
-      <button class="star-mode" id="m-sixty"><strong>⏱ 60びょう スターアタック</strong><span>60びょうで 何点 とれるかな。まちがえても つづけられるよ。</span><small>ベスト <b>${sc.score||0}</b>点（${sc.ok||0}もん 正かい）</small></button>
-      <button class="star-mode" id="m-endless"><strong>♥ エンドレス</strong><span>じかんは なし。ハートは ${CONFIG.star.hearts}つ。ぜんぶ なくなったら おわり。</span><small>ベスト <b>${sc.run||0}</b>もん</small></button>
+      <button class="star-mode" id="m-sixty"><strong>⏱ 60びょう スターアタック</strong><span>60びょうで 何点 とれるかな。まちがえても つづけられるよ。</span><small>ベスト <b>${sc.score||0}</b>点（${sc.ok||0}もん 正かい）</small><span class="go">はじめる ▶</span></button>
+      <button class="star-mode" id="m-endless"><strong>♥ エンドレス</strong><span>じかんは なし。ハートは ${CONFIG.star.hearts}つ。ぜんぶ なくなったら おわり。</span><small>ベスト <b>${sc.run||0}</b>もん</small><span class="go">はじめる ▶</span></button>
     </div>
     <div class="star-rule"><b>点</b>　九九 1点 ／ かけ算の きまり 2点 ／ 九九を こえる かけ算 2点 ／ 何十・何百の たし算・ひき算 2点 ／ 2けたの たし算・ひき算 3点<br><b>ボーナス</b>　5もん つづけて 正かいする ごとに、1もんの 点が ＋1 ふえるよ。</div>
     <div class="star-ranks">${CONFIG.star.rankNames.map((nm,i)=>`<div class="sr ${i<=rk?'got':''}">${img(`medal_rank${i+1}.png`,'','')}<span>${esc(nm)}<small>${CONFIG.star.ranks[i]}点〜</small></span></div>`).join('')}</div>
@@ -2987,7 +3062,7 @@ function showSettings(){
       <div class="setting"><div><strong>ぜんぶ リセット</strong><small>クリア・まどうしょ・ベストきろくを すべて けします。</small></div><button class="btn warm" id="s-reset">リセット</button></div>
       <div id="reset-area"></div>
       <button class="btn primary" id="s-close" style="width:100%">とじる</button>
-      <p class="set-credit">Created by Mizutani Shunsuke<span>バージョン ${APP_VERSION}</span></p></div>`;
+      <p class="set-credit">Created by Shunsuke Mizutani</p></div>`;
     m.querySelector('#s-howto').onclick = ()=>{ m.remove(); showHowto(); };
     m.querySelector('#s-sound').onclick = ()=>{ S.settings.sound = !S.settings.sound; save(); draw(); };
     m.querySelector('#s-close').onclick = closeSettings;
