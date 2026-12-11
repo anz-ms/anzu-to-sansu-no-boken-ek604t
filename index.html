@@ -9,6 +9,7 @@
 <meta name="description" content="見習いあんずと 白紙の魔導書。九九から はじまる 式と計算の 冒険（2年編）">
 <meta name="apple-mobile-web-app-title" content="あんずと算数の冒険">
 <title>あんずと算数の冒険 〜2年編〜</title>
+<meta name="claude:search" content="小学2年生向けの、かけ算・たし算・ひき算を学ぶすごろく形式の算数ゲーム。見習いの女の子が白紙の魔道書をもって章ごとに進み、学習・チャレンジ・タイムアタックをクリアしていく。ゲームクリア後は60秒スターアタックとエンドレスで遊べる。九九の練習アプリ、算数RPG。">
 <style>
 :root{
   --night:#151c1b; --night-panel:#202c28; --night-panel2:#293931;
@@ -212,7 +213,7 @@ h1,h2,h3,p{margin:0}
 .choice.ng{background:#fff0e6;border-color:#c47a60;color:#9b4935}
 .choice:active:not(:disabled){transform:translateY(2px)}
 .shake{animation:shake .35s}
-/* ことばの もんだい（九九らっこの ぶんしょうと おなじ かたち） */
+/* ことばの もんだい（九九ねこの ぶんしょうと おなじ かたち） */
 .wtag{align-self:flex-start;font-size:14px;font-weight:900;color:#fff;background:var(--area);border-radius:20px;padding:2px 12px}
 .wform{width:min(640px,100%);display:flex;flex-direction:column;gap:10px;align-items:center}
 .wrow{display:flex;align-items:flex-end;justify-content:center;gap:6px;white-space:nowrap;max-width:100%}
@@ -727,7 +728,7 @@ button.wop{flex:none;min-width:48px}
   .area.row{display:flex;align-items:center;gap:12px}
   .area.row>.area-title{flex:none;width:200px;margin:0;align-self:center}
   .area.row>.area-title small{font-size:13px}
-  .area.row>.area-title{width:216px;padding:6px 8px;gap:6px}
+  .area.row>.area-title{width:244px;padding:6px 8px;gap:6px}
   .area.row>.area-title strong{white-space:nowrap;font-size:18px}
   .area.row>.area-title .ch-icon{width:32px;height:32px}
   .area.row>.path{flex:1;min-width:0;padding:34px 0 2px}
@@ -896,6 +897,23 @@ html.vh #app{height:var(--appH)}
 .story,.qpanel .story,#fb,.feedback,.k3-q,.stage p{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
 /* 1ふえるの ヒントの 図は 大きく 見せる */
 svg.k1fig{height:clamp(190px,38vh,300px);width:auto;max-width:100%}
+/* 12/11 完成版 */
+.star-lock{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}
+.memo-grid .mop-btn{border:2px dashed #9fb4a8;border-radius:8px;background:#fff;cursor:pointer;font:inherit;font-size:24px;font-weight:900;color:#243d3c;padding:0}
+.m7fig svg{height:clamp(150px,30vh,250px);width:auto;max-width:100%}
+.end-lock{margin:0 0 8px;font-size:15px;line-height:1.5;color:#f1e6c8}
+/* 12/11：点滅する「｜」を なくし、入れる ところは 色の わくで しめす */
+.box.empty:after{animation:none!important;background:none!important;width:0}
+.box.empty[data-ghost]:after{width:auto}
+.awin .v:empty:after{content:none!important}
+.eq #box.empty{box-shadow:0 0 0 .1em #ffd36a, 0 0 .35em #f2b33d;background:#fffbe9}
+.wf button.act{animation:none!important}
+/* 12/11 UD：図を 大きく、ことばを 読みやすく、ボタンを おしやすく */
+#stage>.fig svg:not(.k1fig){height:clamp(140px,27vh,200px);width:auto;max-width:100%}
+#stage>.fig .row svg{height:clamp(120px,22vh,170px)}
+.ghelp{font-size:17px!important;color:var(--ink)!important;line-height:1.5}
+#gundo,#greset{min-height:44px;font-size:16px;padding:6px 16px}
+.memo-mode{font-size:14px}
 </style>
 </head>
 <body>
@@ -907,8 +925,8 @@ svg.k1fig{height:clamp(190px,38vh,300px);width:auto;max-width:100%}
    ========================================================= */
 const CONFIG = {
   storageKey: 'anzu-sansu-2nen.v1',
-  learnCount: 5,   // 学習マスの問題数
-  learnPass: 4,    // 学習マスのクリアに必要な正解数（ヒント1つまでで正解なら○）
+  learnCount: 10,  // 学習マスの問題数（九九の表 k3 は 8もん）
+  learnPass: 8,    // （k3 は 7もん） 学習マスのクリアに必要な正解数（ヒント1つまでで正解なら○）
   testCount: 10,   // チャレンジの問題数
   testPass: 9,     // チャレンジの合格ライン（ヒントなし）
   gateCount: 30,   // 九九の門：九九27問（1〜9のだん 各3問）＋ことばの もんだい3問（10・20・30問目）
@@ -1392,6 +1410,32 @@ function mkSteps(line1, parts, op, colors){
   const rows = i >= 0 ? [[line1.slice(0,i).trim(), line1.slice(i).trim()], ['', mid], ['', last]] : [[line1, mid], ['', last]];
   return { rows, lines: rows.map(r=> (r[0]+' '+r[1]).trim()), answers:[...vals, fin], parts, op, colors:[...colors, null] };
 }
+// まとまりの谷 チャレンジ：図を 見て「□×□ ＋ □×□」（または −）を 自分で 書いて もとめる
+function shapeWays(sh){
+  if (sh.kind==='minus'){ const {C0:C,R0:R,c,r} = sh;
+    return { '−':[[[C,R],[c,r]]], '＋':[[[C-c,r],[C,R-r]], [[C-c,R],[c,R-r]]] }; }
+  const {c1,r1,c2,r2} = sh;
+  return { '＋':[[[c1,r1],[c2,r2]], [[c1,r1+r2],[c2-c1,r2]]], '−':[[[c2,r1+r2],[c2-c1,r1]]] };
+}
+function m7Steps(sh, mode){
+  const op = sh.kind==='minus' ? '−' : '＋', ways = shapeWays(sh)[op], w = ways[0];
+  const vals = [w[0][0]*w[0][1], w[1][0]*w[1][1]], fin = op==='−' ? vals[0]-vals[1] : vals[0]+vals[1];
+  const steps = { rows:[[`{gr:□×□} ${op} {or:□×□}`, `＝ □ ${op} □`], ['', '＝ □']],
+    answers:[w[0][0],w[0][1],w[1][0],w[1][1],vals[0],vals[1],fin], colors:['gr','gr','or','or','gr','or',null], op,
+    check(v){ // 図に あう まとまりなら、たての・よこの じゅんばんや 2つの じゅんばんは とわない
+      const same = (a,b)=> (a[0]===b[0]&&a[1]===b[1]) || (a[0]===b[1]&&a[1]===b[0]);
+      const P = [[v[0],v[1]],[v[2],v[3]]];
+      const fit = ways.some(W=> (same(P[0],W[0])&&same(P[1],W[1])) || (op==='＋' && same(P[0],W[1])&&same(P[1],W[0])));
+      const bad = [];
+      if (!fit) bad.push(0,1,2,3);
+      if (v[4]!==v[0]*v[1]) bad.push(4);
+      if (v[5]!==v[2]*v[3]) bad.push(5);
+      if (v[6]!==sh.total) bad.push(6);
+      return bad; } };
+  return { kind:'num', src:'m7', story:`●は ぜんぶで 何こ？ まとまりを 見つけて、しきに しよう（${op==='−'?'ひく':'たす'} しき）。`,
+    fig:`<div class="m7fig">${shapeFig(sh.cells, sh.R, sh.C, false)}</div>`, eq:'□ こ', ans:sh.total, steps,
+    hints:[`四角く かこめる まとまりを 2つ 見つけよう。`, `たとえば ${w[0][0]}×${w[0][1]} ${op} ${w[1][0]}×${w[1][1]} と 考えられるよ。`, `こたえは ${sh.total}こ。`] };
+}
 const GEN = {
   k1(){ const a=ri(1,9), b=ri(2,9), v=ri(0,1);
     const base = { src:'k1', hints:[`かける数が 1 ふえると、こたえは かけられる数（${a}）だけ ふえるよ。`, arrayFig(a,b,{hiRow:b-1}), '' ] };
@@ -1446,7 +1490,8 @@ const GEN = {
       return { cells, R:r1+r2, C:c2, total:r1*c1+r2*c2, plus:`${c1}×${r1} ＋ ${c2}×${r2}`, minus:`${c2}×${r1+r2} − ${c2-c1}×${r1}`, kind:'L', r1, r2, c1, c2 };
     }
   },
-  m7(mode){ const sh = GEN._shape();
+  m7(mode){ let sh = GEN._shape();
+    if (mode==='test' || mode==='goal'){ let g=0; while ((sh.total>30 || sh.R>5 || sh.C>6) && g++<200) sh = GEN._shape(); return m7Steps(sh, mode); }
     const hints = [`おなじ数の ならびを さがそう。四角く かこめる ところは かけ算に できるよ。`, `たとえば ${sh.kind==='L' ? sh.plus : sh.minus} の ように 考えられるよ。`, `こたえは ${sh.total}こ。`];
     if (mode==='test' || mode==='goal') return { kind:'num', src:'m7', story:'●は ぜんぶで 何こ？ くふうして 数えよう。', fig:shapeFig(sh.cells, sh.R, sh.C, false), eq:'□ こ', ans:sh.total, hints };
     return { kind:'group', src:'m7', shape:sh, ans:sh.total, hints };
@@ -1513,7 +1558,7 @@ const GEN = {
     else if (t===3){ const d=wp.small, r=wp.big; story=`${it[0]}が 何${u}か ありました。${d}${u} つかったので、のこりが ${r}${u}に なりました。はじめに 何${u} あった？`; fig=wholePartFig(w,d,r,'w',u); ans=w; h2=`${r} ＋ ${d}`; }
     else if (t===4){ const d=xy.x, r=xy.y; story=`${it[0]}が ${w}${u} ありました。何${u}か つかったので、のこりが ${r}${u}に なりました。つかったのは 何${u}？`; fig=wholePartFig(w,d,r,'p',u); ans=d; h2=`${w} − ${r}`; }
     else { const r=xy.x, d=xy.y; story=`${it[0]}が ${w}${u} ありました。${d}${u} つかいました。のこりは 何${u}？`; fig=wholePartFig(w,d,r,'q',u); ans=r; h2=`${w} − ${d}`; }
-    return { kind:'num', src:'h11', story, fig, eq:`□ ${u}`, ans, hints:[`図の □は ぜんたい？ ぶぶん？`, `しきは ${h2}`, `こたえは ${ans}${u}。${h2} = ${ans}。`] };
+    return { kind:'num', src:'h11', memoFree:true, story, fig, eq:`□ ${u}`, ans, hints:[`図の □は ぜんたい？ ぶぶん？`, `しきは ${h2}`, `こたえは ${ans}${u}。${h2} = ${ans}。`] };
   },
   h12(){ const v=ri(0,2);
     if (v===0){ const sp=subPair(), a=sp.a, b=sp.b, c=a-b; return { kind:'num', src:'h12', story:`${a} − ${b} = ${c} の たしかめを しよう。`, eq:`${c} ＋ □ = ${a}`, ans:b,
@@ -1524,7 +1569,7 @@ const GEN = {
     const offs = (sp.t===4 ? [100,-100] : [10,-10,1,-1]).filter(o=> c+o >= 10 && c+o < a && c+o+b <= 1000);
     const wrongC = (Math.random()<.5 || !offs.length) ? c : c + pick(offs);
     const okIt = wrongC===c; const ch = ['あっている','まちがっている'];
-    return { kind:'choice', src:'h12', story:`けいさん：<b>${a} − ${b} = ${wrongC}</b><br>たしかめ算で しらべよう。`, eq:'', choices:ch, ans: okIt?0:1,
+    return { kind:'choice', src:'h12', memoFree:true, story:`けいさん：<b>${a} − ${b} = ${wrongC}</b><br>たしかめ算で しらべよう。`, eq:'', choices:ch, ans: okIt?0:1,
       hints:[`${wrongC} ＋ ${b} を けいさんして、${a} に なるか 見てみよう。`, `${wrongC} ＋ ${b} = ${wrongC+b}`, okIt ? `あっている。${wrongC}＋${b}＝${a}。` : `まちがっている。ただしい こたえは ${c}。`] };
   },
   hissan(){ if (Math.random()<.5){ const p=addPair(); return { kind:'num', src:'hissan', story:'ひっ算で けいさんしよう。', eq:`${p.a} ＋ ${p.b} = □`, ans:p.a+p.b, hints:['','',''] }; }
@@ -1538,7 +1583,7 @@ const GEN = {
     const a=ri(11,18)*10, b=ri(a/10-9, 9)*10; return { kind:'num', src:'tens', eq:`${a} − ${b} = □`, ans:a-b, hints:['','',''] }; }
 };
 /* ---------------------------------------------------------
-   ことばの もんだい（九九らっこの「ぶんしょう」と おなじ かたち）
+   ことばの もんだい（九九ねこの「ぶんしょう」と おなじ かたち）
    しき（□ × □ ＝ □ か □ ＋/− □ ＝ □）と こたえ、たんいを こたえる
    --------------------------------------------------------- */
 const UNIT_FAMILY = { count:['こ','まい','本','人','さつ'], length:['cm','m','mm'], vol:['dL','L','mL'], yen:['円','こ','まい'] };
@@ -1619,11 +1664,14 @@ function uniqGen(fn, n, seen){ seen = seen || new Set(); const out = [];
   for (let i=0;i<n;i++){ let q, tries = 0; do { q = fn(); } while (seen.has(qKey(q)) && ++tries < 40); seen.add(qKey(q)); out.push(q); }
   return out; }
 // 学習マス：5もんの うち 1もん（文しょうだいは 2もん）を ことばの もんだいに する。1もんめは いつもの もんだい
+const LEARN_N = { k3:[8,7] };
+function LC(id){ return (LEARN_N[id]||[CONFIG.learnCount])[0]; }
+function LP(id){ return (LEARN_N[id]||[0,CONFIG.learnPass])[1]; }
 function learnList(id){
   const seen = new Set();
-  const list = uniqGen(()=> genFor(id,'learn'), CONFIG.learnCount, seen);
+  const list = uniqGen(()=> genFor(id,'learn'), LC(id), seen);
   if (WORD[id]){ const k = id==='m9' ? CONFIG.wordInLearn+1 : CONFIG.wordInLearn;
-    shuffle([1,2,3,4].filter(i=>i<list.length)).slice(0,k).forEach(i=> { list[i] = uniqGen(()=> WORD[id](), 1, seen)[0]; }); }
+    shuffle([1,2,3,4,5,6,7,8,9].filter(i=>i<list.length)).slice(0,k).forEach(i=> { list[i] = uniqGen(()=> WORD[id](), 1, seen)[0]; }); }
   return list;
 }
 // テスト・まとめ：n もんを、おなじ マスの ことばの もんだいに 入れかえる（マスの 配分は かわらない。1もんめ いがい）
@@ -1674,8 +1722,7 @@ function areaFogged(areaIdx){
   if (S.settings.unlockAll) return false;
   if (areaIdx===0) return false;
   if (areaIdx===1) return !isDone('gate');
-  if (areaIdx===5) return !S.pages.a4;
-  return !S.pages[AREAS[areaIdx-1].key];
+  return !isDone('s'+(areaIdx-1)); // まえの 章の さいごの マス（よりみち）を クリアすると ひらく
 }
 
 /* =========================================================
@@ -1754,7 +1801,7 @@ function showChapter(ci, after){
 // 合格したのに 魔導書の ページを まだ しるしていない ものが あれば、そこから つづける
 function pendingPage(){ return Object.keys(PAGE_OF_NODE).find(id=> S.cleared[id] && !S.pages[PAGE_OF_NODE[id]]); }
 // 地図の トップの 一まい絵：いまの 章（チャレンジに ごうかくして まどうしょに かくと つぎの 章へ）。まとめの あとは エンディングの 絵
-function heroIndex(){ let k = 0; while (k < 4 && S.pages[PAGE_ORDER[k]]) k++; return (k===4 && S.pages.goal) ? 5 : k; }
+function heroIndex(){ let k = 0; while (k < 4 && isDone('s'+(k+1))) k++; return (k===4 && S.pages.goal) ? 5 : k; }
 // 地図の トップの 帯（2400x400 を 1800x300 に）。あんずと こはくが 左よりに いる。顔が きれない 高さに あわせる
 const BANDS = ['band_ch1.webp','band_ch2.webp','band_ch3.webp','band_ch4.webp','band_ch5.webp','band_clear.webp'];
 const BAND_POS = ['50% 22%','50% 45%','50% 38%','50% 42%','50% 35%','50% 50%'];
@@ -1783,7 +1830,7 @@ function areaSummary(ai){
 }
 function showMap(scrollTo){
   const pend = pendingPage();
-  if (pend) return writePage(PAGE_OF_NODE[pend], ()=> pend==='goal' ? showEnding() : showMap(NODE[pend].area+1));
+  if (pend) return writePage(PAGE_OF_NODE[pend], ()=> pend==='goal' ? showEnding() : showMap(NODE[pend].area));
   // まとめに ごうかくしたのに エンディングを まだ 見ていない（さいよみこみ など）ときは エンディングから
   if (S.cleared.goal && S.pages.goal && !S.endingSeen) return showEnding();
   const unseen = unseenChapter();
@@ -1803,7 +1850,7 @@ function showMap(scrollTo){
     const ci = CH_OF_AREA[ai];
     // たたむ：クリアした エリア（ひらいて いない とき）・まだ 行けない エリア。いま すすめて いる エリアは ひらく
     if (fog){
-      html += `<section class="area slim fogged" style="--c:${A.color}" id="area-${ai}"><div class="slim-row"><span class="area-badge">${A.no}</span>${ci!==undefined ? img(CHAPTERS[ci].icon,'ch-icon','') : ''}<strong>${A.name}</strong><small>${ai===1?'九九の門を ひらこう':ai===5?'チャレンジ4に ごうかくすると ひらくよ':`チャレンジ${ai-1}を クリアすると ひらくよ`}</small></div></section>`;
+      html += `<section class="area slim fogged" style="--c:${A.color}" id="area-${ai}"><div class="slim-row"><span class="area-badge">${A.no}</span>${ci!==undefined ? img(CHAPTERS[ci].icon,'ch-icon','') : ''}<strong>${A.name}</strong><small>${ai===1?'九九の門を ひらこう':`${AREAS[ai-1].name}の さいごの マスを クリアすると ひらくよ`}</small></div></section>`;
       return;
     }
     if (allDone && (ai!==hereArea || isDone('goal')) && !MAP_OPEN[ai]){ // ゲームクリア後は ぜんぶ たたんで 星の しょこを 見せる
@@ -1837,7 +1884,7 @@ function showMap(scrollTo){
   paint(html);
   bindTop(showTitle);
   const curN = NODES[cur];
-  $('#mapmsg').innerHTML = isDone('goal') ? '<strong>こはく：</strong>まどうしょが かんせいしたね！「星の しょこ チャレンジ」で 星を あつめよう。'
+  $('#mapmsg').innerHTML = isDone('goal') ? (starOpen() ? '<strong>こはく：</strong>まどうしょが かんせいしたね！「星の しょこ チャレンジ」で 星を あつめよう。' : `<strong>こはく：</strong>まどうしょが かんせい！ ぜんぶ 満点に すると「星の しょこ」が ひらくにゃ。`)
     : curIsBlocked && redo.length ? `<strong>こはく：</strong>まず「${NODE[redo[0]].title}」を やりなおそう。${redo.length>1 ? `（やりなおしは あと ${redo.length}つ）` : 'それが おわったら チャレンジに もう一ど ちょうせんだ！'}`
     : (curN.type==='fun' ? `<strong>こはく：</strong>つぎは「${curN.title}」。おたのしみだにゃ！` : `<strong>こはく：</strong>つぎは「${curN.title}」だにゃ。`);
   const ts = $('#to-star'); if (ts) ts.onclick = ()=>{ if (performance.now() < guardUntil) return; startStar(); };
@@ -1877,7 +1924,7 @@ function ribbonHTML(n){
     s += `<span class="rn ${x.id===n.id?'now':isDone(x.id)?'done':''}">${lab}</span>`; });
   return s + '</div>';
 }
-function needPad(q){ return q.kind==='num' || q.kind==='word' || (q.kind==='group' && q.grouped); }
+function needPad(q){ return q.kind==='num' || q.kind==='word' || (q.kind==='group' && q.grouped) || (q.kind==='choice' && q.memoFree); }
 function renderQ(){
   const s = Q, q = s.list[s.idx], n = s.node;
   setLight(true); setArea(n.area);
@@ -1908,7 +1955,7 @@ function renderQ(){
   if (memo) s.memo = memoInit(q);
   else s.memo = null;
   const bottom = needPad(q)
-    ? `<div class="qbottom">${memo ? memoHTML() : ''}<div class="pad-top">${q.kind==='word' ? unitsBar : `<div class="awin" id="awin" aria-live="polite"><small id="awin-cap">こたえ</small><span class="v" id="awin-v"></span></div>`}${memo ? '<button type="button" class="memo-toggle" id="memotg">ひっ算<br>メモ</button>' : ''}${hintBtn}</div>${keypadHTML()}</div>`
+    ? `<div class="qbottom">${memo ? memoHTML() : ''}<div class="pad-top">${q.kind==='word' ? unitsBar : q.kind==='choice' ? '' : `<div class="awin" id="awin" aria-live="polite"><small id="awin-cap">こたえ</small><span class="v" id="awin-v"></span></div>`}${memo ? '<button type="button" class="memo-toggle" id="memotg">ひっ算<br>メモ</button>' : ''}${hintBtn}</div>${keypadHTML()}</div>`
     : `<div class="qbottom"><div class="nopad">${hintBtn}${q.kind==='tap' ? '<button class="btn primary" id="tapdone">これで できた</button>' : ''}<button class="btn primary" id="nextbtn" hidden>つぎへ ▶</button></div></div>`;
   paint(`${topbar({back: s.mode==='star' ? 'もどる' : '地図', book:false, tools: s.mode!=='ta' && s.mode!=='star'})}<main class="main qscreen">${head}${ta}
     <div class="qmain"><div class="qwrap"><section class="qpanel" id="qpanel">${body}</section><div class="more-chip" id="morechip" aria-hidden="true">▼ したに つづきが あるよ</div></div>${bottom}</div></main>`);
@@ -2078,11 +2125,13 @@ function padPress(d){
     if (d==='go'){ memoSelect(null); const t = $('#awin') || $('#wf-'+(s.w ? s.w.act : 'c')); if (t) shakeEl(t); const md = $('#memomode'); if (md) md.textContent = 'こたえは「こたえ」の ところに 入れてね'; return; }
     return memoDigit(d);
   }
+  if (s.memo && s.memo.free && s.list[s.idx].kind==='choice' && d!=='go'){ const md = $('#memomode'); if (md) md.textContent = 'メモの マスを タップしてから 書いてね'; return; }
   if (d==='go'){
     if (s.go==='next'){ const g = $('#gokey'); if (g && !g.disabled) nextQ(); return; }
     if (s.go!=='answer' || s.locked) return;
     const q = s.list[s.idx];
     if (q.kind==='word') return wordGo(q);
+    if (q.kind==='choice'){ const md = $('#memomode'); if (md) md.textContent = '「あっている」か「まちがっている」を えらんでね'; return; }
     if (s.st) return stepGo(q);
     if (s.input!=='' && !s.ngShown) submitNum(+s.input);
     return;
@@ -2112,6 +2161,7 @@ document.addEventListener('keydown', e=>{
 
 /* ---- ひっ算メモ（3けたの たし算・ひき算の ときだけ。こたえの はんていには つかわない） ---- */
 function needMemo(q){
+  if (q.memoFree) return true;
   let nums, opOk;
   if (q.kind==='word'){ if (q.op!=='±') return false; nums = [q.X, q.Y, q.ans]; opOk = true; }
   else if (q.kind==='num' && q.eq){ if (/×/.test(q.eq)) return false; opOk = /[＋+−-]/.test(q.eq); nums = (q.eq.match(/\d+/g)||[]).map(Number).concat([q.ans]); }
@@ -2125,6 +2175,7 @@ function needMemo(q){
 // ・ことばの もんだい … 子どもが 書いた「しき」を そのまま うつす（しきを 考えるのは 子どもの しごと）
 function memoInit(q){
   const m = { cells:{}, sel:null, word: q.kind==='word', rows:{a:'',b:'',c:''}, op:'', blank:'c' };
+  if (q.memoFree){ m.free = true; m.blank = 'c'; return m; } // 上の数・下の数・記号も 子どもが 書く
   if (!m.word){
     const mm = q.eq.replace(/\s/g,'').match(/^(\d+|□)([＋+−-])(\d+|□)=(\d+|□)$/);
     if (mm){ m.op = /[＋+]/.test(mm[2]) ? '＋' : '−'; const v = [mm[1], mm[3], mm[4]];
@@ -2142,8 +2193,8 @@ function memoSync(){
 function memoHTML(){
   const m = Q.memo; let g = '';
   ['k','a','b','c'].forEach(r=>{
-    const write = r==='k' || r===m.blank;
-    g += r==='k' ? '<span class="lbl">くり</span>' : r==='b' ? `<span class="mop" id="memoop">${m.op || '？'}</span>` : '<span class="lbl"></span>';
+    const write = r==='k' || r===m.blank || m.free;
+    g += r==='k' ? '<span class="lbl">くり</span>' : r==='b' ? (m.free ? `<button type="button" class="mop mop-btn" id="memoop" aria-label="＋か −を えらぶ">${m.op || '？'}</button>` : `<span class="mop" id="memoop">${m.op || '？'}</span>`) : '<span class="lbl"></span>';
     const v = (m.rows[r]||'').padStart(4,' ');
     for (let c=0;c<4;c++) g += write
       ? `<button type="button" class="mc ${r==='k'?'small':''}" data-m="${r}${c}" aria-label="${r==='k'?'くりの メモ':'こたえの マス'}"></button>`
@@ -2158,6 +2209,7 @@ function memoModeText(){
   const box = m.blank==='c' ? 'こたえ' : 'あいている マス';
   if (m.sel) md.textContent = m.sel[0]==='k' ? 'くりの メモを 書いて いるよ' : `${box}を 書いて いるよ`;
   else if (m.word && (!m.rows.a || !m.rows.b || !m.op)) md.textContent = 'しきを 入れると 出るよ';
+  else if (m.free && !m.op) md.textContent = 'マスを タップして 数を 書こう。「？」で ＋か −';
   else md.textContent = `${m.op==='−' ? 'くり下がり' : 'くり上がり'}と ${box}を 書こう`;
 }
 // せまい 画面は テンキーの 上（「ひっ算メモ」ボタンで ひらく）、ひろい 画面は 問題の 板の あいた ところ
@@ -2170,7 +2222,8 @@ function placeMemo(){
 function bindMemo(){
   app.querySelectorAll('#memo .mc').forEach(b=> b.onclick = (e)=>{ e.stopPropagation(); if (Q.go!=='answer' || Q.locked) return; memoSelect(b.dataset.m); });
   $('#memo').addEventListener('click', e=> e.stopPropagation());
-  $('#memoclr').onclick = ()=>{ const m = Q.memo; m.cells = {}; app.querySelectorAll('#memo .mc').forEach(b=> b.textContent=''); memoSelect(null); };
+  const mo = $('#memoop'); if (mo && Q.memo && Q.memo.free) mo.onclick = (e)=>{ e.stopPropagation(); const m = Q.memo; m.op = m.op==='＋' ? '−' : '＋'; mo.textContent = m.op; memoModeText(); };
+  $('#memoclr').onclick = ()=>{ const m = Q.memo; m.cells = {}; if (m.free){ m.op=''; const o=$('#memoop'); if (o) o.textContent='？'; } app.querySelectorAll('#memo .mc').forEach(b=> b.textContent=''); memoSelect(null); };
   const tg = $('#memotg'); if (tg) tg.onclick = ()=>{ const el = $('#memo'); el.classList.toggle('open'); tg.innerHTML = el.classList.contains('open') ? 'とじる' : 'ひっ算<br>メモ'; if (!el.classList.contains('open')) memoSelect(null); };
   // こたえる ところを おすと、テンキーは こたえに もどる
   ['#awin','#box','#qpanel'].forEach(sel=>{ const el = $(sel); if (el) el.addEventListener('click', ()=> memoSelect(null)); });
@@ -2311,7 +2364,7 @@ function groupHTML(q){
   const sh = q.shape;
   // 1もんめは、なぞりかたを うごきで 見せる
   const demo = !q.grouped && !Q.groupDemoShown; if (demo) Q.groupDemoShown = true;
-  let s = `<div class="ghelp">ゆびで ●の 上を すーっと なぞって、四角く かこもう（${CONFIG.groupMax}こ までで ぜんぶ かこむと しきが できる）</div><div class="gwrap"><div class="ggrid" id="ggrid" style="grid-template-columns:repeat(${sh.C},auto)">`;
+  let s = `<div class="ghelp">ゆびで ●の 上を なぞって、四角く かこもう。<br>${CONFIG.groupMax}こ までで ぜんぶ かこむと、しきが できるよ。</div><div class="gwrap"><div class="ggrid" id="ggrid" style="grid-template-columns:repeat(${sh.C},auto)">`;
   for (let y=0;y<sh.R;y++) for (let x=0;x<sh.C;x++) s += `<div class="gcell ${sh.cells.has(y+','+x)?'dot':'empty'}" data-y="${y}" data-x="${x}"></div>`;
   s += `</div>${demo ? '<div class="gdemo" id="gdemo" aria-hidden="true"><span class="gbox"></span><span class="gfinger">👆</span></div>' : ''}</div><div class="gexpr" id="gexpr">${q.grouped ? '' : '　'}</div>`;
   if (!q.grouped) s += `<div class="row"><button class="btn small" id="gundo">ひとつ もどす</button><button class="btn small" id="greset">ぜんぶ やりなおす</button></div>`;
@@ -2371,8 +2424,8 @@ function stepGo(q){
   const empty = st.vals.findIndex((v,i)=> v==='' && i > st.act), first = st.vals.findIndex(v=> v==='');
   if (empty >= 0 || first >= 0){ st.act = empty >= 0 ? empty : first; showAwin(); refreshGo(); return; }
   if (s.ngShown) return; // まだ なおして いない ときは もう一度 はんていしない
-  const bad = st.vals.map((v,i)=> +v===q.steps.answers[i] ? -1 : i).filter(i=> i>=0);
-  const reveal = ()=>{ st.vals = q.steps.answers.map(String); st.ng.clear(); showAwin(); app.querySelectorAll('#eq .box').forEach(b=>{ b.classList.remove('empty','ng','act'); b.classList.add('ok'); }); };
+  const bad = q.steps.check ? q.steps.check(st.vals.map(Number)) : st.vals.map((v,i)=> +v===q.steps.answers[i] ? -1 : i).filter(i=> i>=0);
+  const reveal = ()=>{ if (bad.length) st.vals = q.steps.answers.map(String); st.ng.clear(); showAwin(); app.querySelectorAll('#eq .box').forEach(b=>{ b.classList.remove('empty','ng','act'); b.classList.add('ok'); }); };
   if (!bad.length) return judge(true, reveal, +st.vals[n-1]);
   bad.forEach(i=> st.ng.add(i)); st.act = bad[0];
   judge(false, reveal, +st.vals[n-1]);
@@ -2508,6 +2561,7 @@ function nextQ(){
   const s = Q; if (!s || s.finished) return;
   s.idx++; s.wrong = 0; s.level = 0; s.locked = false; s.input=''; s.lastWord = null;
   if (s.idx >= s.list.length) return s.done();
+  if (s.mode==='learn' && s.list.length>=8 && s.idx===Math.floor(s.list.length/2)) toast(`はんぶん クリア！ あと ${s.list.length - s.idx}もん`);
   renderQ(); afterGroupRender();
 }
 function newSession(node, mode, list, title, sub, done, extra){
@@ -2524,7 +2578,7 @@ function startLearn(n){
   const N = NOTES[n.id];
   paint(`${topbar({back:'地図', book:false})}<main class="main qscreen"><div class="qtop">${ribbonHTML(n)}<span class="qname">${sq(esc(n.title))}</span></div>
     <section class="qpanel notepanel"><div class="note"><div class="note-head">${img('anzu_think.png','','あんず')}<h3>${sq(N.t)}</h3></div><p>${sq(N.p)}</p><div class="ex">${N.ex()}</div></div>
-      <div class="row"><button class="btn primary" id="start">れんしゅう ${CONFIG.learnCount}もん（${CONFIG.learnPass}もん 正かいで クリア）</button></div></section></main>`);
+      <div class="row"><button class="btn primary" id="start">れんしゅう ${LC(n.id)}もん（${LP(n.id)}もん 正かいで クリア）</button></div></section></main>`);
   bindTop(showMap);
   $('#start').onclick = ()=>{
     const list = learnList(n.id);
@@ -2532,19 +2586,19 @@ function startLearn(n){
   };
 }
 function finishLearn(n){
-  const ok = Q.res.filter(Boolean).length; const pass = ok >= CONFIG.learnPass; Q.finished = true;
+  const ok = Q.res.filter(Boolean).length; const pass = ok >= LP(n.id); Q.finished = true;
   // この マスが チャレンジの やりなおしに 入っていたか
   const testIds = Object.keys(S.retry).filter(t=> !S.cleared[t] && (S.retry[t]||[]).some(r=>r.id===n.id && !r.done));
   if (pass){ S.cleared[n.id] = true; for (const t in S.retry) (S.retry[t]||[]).forEach(r=>{ if (r.id===n.id) r.done = true; }); save(); later(()=>sfx('clear'), 120); }
   if (pass && testIds.length){
     const t = testIds[0], left = blockedTest(t);
-    if (left.length) return showResult({ title:'やりなおし できた！', big:`${ok}<small> / ${CONFIG.learnCount}</small>`, char:'anzu_happy.png',
+    if (left.length) return showResult({ title:'やりなおし できた！', big:`${ok}<small> / ${LC(n.id)}</small>`, char:'anzu_happy.png',
       text:`やりなおしは あと ${left.length}つ：「${NODE[left[0].id].title}」`, actions:[['primary',`つぎの やりなおしへ`, ()=>startLearn(NODE[left[0].id])], ['','地図へ', ()=>showMap()]] });
-    return showResult({ title:'やりなおし かんりょう！', big:`${ok}<small> / ${CONFIG.learnCount}</small>`, char:'anzu_cheer.png',
+    return showResult({ title:'やりなおし かんりょう！', big:`${ok}<small> / ${LC(n.id)}</small>`, char:'anzu_cheer.png',
       text:`${NODE[t].title}に もう一ど チャレンジ できるよ。`, actions:[['primary',`${NODE[t].title}へ`, ()=>startTest(NODE[t])], ['','地図へ', ()=>showMap()]] });
   }
-  showResult({ title: pass ? 'クリア！' : 'もう すこし！', big:`${ok}<small> / ${CONFIG.learnCount}</small>`, char: pass?'anzu_happy.png':'anzu_think.png',
-    text: pass ? 'つぎの マスへ すすめるよ。' : `${CONFIG.learnPass}もん 正かいで クリア。しゅぎょうノートを 見なおして、もう一回 やってみよう。`,
+  showResult({ title: pass ? 'クリア！' : 'もう すこし！', big:`${ok}<small> / ${LC(n.id)}</small>`, char: pass?'anzu_happy.png':'anzu_think.png',
+    text: pass ? 'つぎの マスへ すすめるよ。' : `${LP(n.id)}もん 正かいで クリア。しゅぎょうノートを 見なおして、もう一回 やってみよう。`,
     actions: pass ? withNext([['','もう一回 れんしゅう', ()=>startLearn(n)], ['','地図へ', ()=>showMap()]]) : [['primary','もう一回', ()=>startLearn(n)], ['','地図へ', ()=>showMap()]] });
 }
 
@@ -2577,7 +2631,7 @@ function finishTest(n){
     // 合格は すぐ 保存（穴うめの とちゅうで とじても 合格が きえない。のこりの 穴うめは 地図を ひらいたときに つづける）
     S.retry[n.id] = []; S.cleared[n.id] = true; save(); later(()=>sfx('pass'), 120);
     const after = ()=>{ showResult({ title:'チャレンジ クリア！ きりが はれた！', big:`${ok}<small> / ${CONFIG.testCount}</small>`, char:'anzu_cheer.png',
-      text:'まどうしょに 新しい ページが かかれた。つぎは タイムアタックだ！', actions: withNext([['','まどうしょを 見る',()=>showBook()],['','地図へ',()=>showMap(n.area+1)]]) }); };
+      text:'まどうしょに 新しい ページが かかれた。つぎは タイムアタックだ！', actions: withNext([['','まどうしょを 見る',()=>showBook()],['','地図へ',()=>showMap(n.area)]]) }); };
     return S.pages[PAGE_OF_NODE[n.id]] ? after() : writePage(PAGE_OF_NODE[n.id], after);
   }
   const ids = [...new Set(Q.wrongSrc)].filter(id=>LEARN_IDS.includes(id));
@@ -2601,7 +2655,7 @@ function startGate(n, now){
   if (now) return newSession(n,'gate',list,'九九の門',GATE_SUB(), ()=> finishGate(true), { miss:0 });
   setLight(true); setArea(0);
   paint(`${topbar({back:'地図', book:false})}<main class="main"><section class="result">${img('node_gate.png','char','九九の門')}
-    <h2>九九の門</h2><p>九九 ${CONFIG.gateCount - CONFIG.gateWordAt.length}もん と、ことばの もんだい ${CONFIG.gateWordAt.length}もん。<b>まちがえて いいのは ${CONFIG.gateMiss}回 だけ</b>。${CONFIG.gateMiss+1}回 まちがえると ストップ。九九の れんしゅうは「九九らっこ」で しっかり やろう。</p>
+    <h2>九九の門</h2><p>九九 ${CONFIG.gateCount - CONFIG.gateWordAt.length}もん と、ことばの もんだい ${CONFIG.gateWordAt.length}もん。<b>まちがえて いいのは ${CONFIG.gateMiss}回 だけ</b>。${CONFIG.gateMiss+1}回 まちがえると ストップ。九九の れんしゅうは「九九ねこ」で しっかり やろう。</p>
     <button class="btn primary" id="start">ちょうせんする</button></section></main>`);
   bindTop(showMap);
   $('#start').onclick = ()=> newSession(n,'gate',list,'九九の門',GATE_SUB(), ()=> finishGate(true), { miss:0 });
@@ -2666,7 +2720,7 @@ function finishTA(n, pass){
   const left = c.count - Q.ok, bestOk = Math.max(S.bestOk[n.id]||0, Q.ok);
   showResult({ title: pass ? 'クリア！' : 'じかん ぎれ', char: pass?'anzu_cheer.png':'anzu_think.png',
     big: pass ? `${sec.toFixed(1)}<small> びょう</small>` : `${Q.ok}<small> / ${c.count}</small>`,
-    text: pass ? (newBest ? 'ベスト きろく こうしん！' : `ベストは ${S.best[n.id].toFixed(1)}びょう。`) : `あと ${left}もん！ これまでの ベストは ${bestOk}もん。<br>九九の スピードは「九九らっこ」の タイムアタックでも みがけるよ。`,
+    text: pass ? (newBest ? 'ベスト きろく こうしん！' : `ベストは ${S.best[n.id].toFixed(1)}びょう。`) : `あと ${left}もん！ これまでの ベストは ${bestOk}もん。<br>九九の スピードは「九九ねこ」の タイムアタックでも みがけるよ。`,
     actions: pass ? withNext([['','もう一回',()=>startTA(n)], ['','地図へ',()=>showMap()]]) : [['primary','もう一回',()=>startTA(n)], ['','地図へ',()=>showMap()]] });
 }
 
@@ -2771,7 +2825,7 @@ function goNext(t){
   const u = unseenChapter(); if (u >= 0) return showChapter(u, ()=> openNode(t));
   openNode(t);
 }
-function withNext(rest){ const t = nextTarget(); if (!t) return [['primary','地図へ',()=>showMap()], ...rest.filter(a=>a[1]!=='地図へ')];
+function withNext(rest){ const t = nextTarget(); if (!t) return starOpen() ? [['primary next-go','星の しょこへ ▶',()=>startStar()], ...rest] : [['primary','地図へ',()=>showMap()], ...rest.filter(a=>a[1]!=='地図へ')];
   return [['primary next-go', `つぎの もんだいへ ▶<small class="next-to">${sq(esc(t.title))}</small>`, ()=> goNext(t)], ...rest]; }
 function showResult(o){
   clearTimers(); setLight(true);
@@ -2803,7 +2857,7 @@ function showEnding(){
       <div class="end-top"><h2 class="serif">2年の まどうしょ かんせい！</h2><p class="end-next serif">3<ruby>年<rt>ねん</rt></ruby><ruby>編<rt>へん</rt></ruby>へ つづく</p></div>
       <div class="end-pages">${pages}</div>
       <div class="end-bottom"><div class="end-recs">${recs}</div>
-        <div class="end-acts"><button class="btn primary" id="to-star2">星の しょこ チャレンジへ ▶</button>
+        <div class="end-acts">${starOpen() ? '<button class="btn primary" id="to-star2">星の しょこ チャレンジへ ▶</button>' : `<p class="end-lock">星の しょこは ${esc(starLockText().replace('ぜんぶ 満点で ひらくよ。',' ぜんぶ 満点で ひらくよ。'))}</p><button class="btn primary" id="to-star2">地図で 満点を めざす ▶</button>`}
           <div class="end-sub"><button class="btn ghost" id="tobook">まどうしょを 見る</button><button class="btn ghost" id="tomap">地図へ</button><button class="btn ghost" id="tojumon">📜 じゅもん</button></div></div></div>
     </div></section></main>`);
   bindTop();
@@ -2811,7 +2865,7 @@ function showEnding(){
   // えんしゅつは みじかく。がめんを おすと すぐ さいごまで
   ed.addEventListener('pointerdown', e=>{ if (!e.target.closest('button')) ed.classList.add('skip'); });
   const go = f => ()=>{ if (performance.now() < guardUntil) return; f(); };
-  $('#to-star2').onclick = go(()=>startStar()); $('#tobook').onclick = go(showBook); $('#tomap').onclick = go(()=>showMap()); $('#tojumon').onclick = go(()=>showJumon('show'));
+  $('#to-star2').onclick = go(()=> starOpen() ? startStar() : showMap()); $('#tobook').onclick = go(showBook); $('#tomap').onclick = go(()=>showMap()); $('#tojumon').onclick = go(()=>showJumon('show'));
 }
 
 /* =========================================================
@@ -2820,7 +2874,16 @@ function showEnding(){
    ========================================================= */
 const STAR_NODE = { id:'star', area:5, type:'star', title:'星の しょこ チャレンジ', lab:'星の しょこ', icon:'medal_rank1.png' };
 const STAR_MODES = { sixty:'60びょう スターアタック', endless:'エンドレス' };
-function starOpen(){ return isDone('goal') || S.settings.unlockAll; }
+// 星の しょこ：2年の まとめを クリアし、九九の門 パーフェクト・チャレンジ1〜4 10/10・まとめ 20/20 で ひらく
+function perfectMissing(){
+  const m = [];
+  if (!S.best.gatePerfect) m.push('九九の門（パーフェクト）');
+  ['t1','t2','t3','t4'].forEach((t,i)=>{ const v = S.bestOk[t]; if (!(v >= CONFIG.testCount)) m.push(`チャレンジ${i+1}（${v!=null?v:0}/${CONFIG.testCount}）`); });
+  if (!(S.bestOk.goal >= CONFIG.goalCount)) m.push(`2年の まとめ（${S.bestOk.goal!=null?S.bestOk.goal:0}/${CONFIG.goalCount}）`);
+  return m;
+}
+function starOpen(){ return S.settings.unlockAll || (isDone('goal') && perfectMissing().length===0); }
+function starLockText(){ return isDone('goal') ? `ぜんぶ 満点で ひらくよ。あと：${perfectMissing().join('、')}` : '2年の まとめの あと、ぜんぶ 満点で ひらくよ'; }
 function starCount(){ return Math.floor((S.star.score||0) / CONFIG.star.starsPer); }
 function rankOf(score){ const r = CONFIG.star.ranks; let k = 0; r.forEach((v,i)=>{ if (score >= v) k = i; }); return k; }
 // もんだいの しゅるいと 点（図・ことばの もんだい・ひっ算は 出さない）
@@ -2846,6 +2909,7 @@ function starGen(level){
   return Object.assign(q, { kind:'num', src:'star', type:T.k, pts:T.pts, steps:null, hints:['','',''] });
 }
 function startStar(msg){
+  if (!starOpen()) return showMap();
   clearTimers(); setLight(false); screen = 'star';
   const sc = S.star, rk = rankOf(sc.score||0), nx = CONFIG.star.ranks[rk+1];
   paint(`${topbar({back:'地図'})}<main class="main star-menu" style="gap:10px">
@@ -2926,7 +2990,7 @@ function finishStar(){
   app.querySelector('.result').classList.add('star-result');
 }
 function starCardHTML(){
-  if (!starOpen()) return `<section class="area slim fogged" style="--c:#e3bf78" id="area-star"><div class="slim-row"><span class="area-badge">★</span>${img('star_lit.png','ch-icon','')}<strong>星の しょこ チャレンジ</strong><small>2年の まとめを クリアすると ひらくよ</small></div></section>`;
+  if (!starOpen()) return `<section class="area slim fogged" style="--c:#e3bf78" id="area-star"><div class="slim-row"><span class="area-badge">★</span>${img('star_lit.png','ch-icon','')}<strong>星の しょこ チャレンジ 🔒</strong><small class="star-lock">${esc(starLockText())}</small></div></section>`;
   const rk = rankOf(S.star.score||0);
   return `<section class="area slim star-card" style="--c:#e3bf78" id="area-star"><button class="slim-row as-btn" id="to-star" aria-label="星の しょこ チャレンジ">${img(`medal_rank${rk+1}.png`,'ch-icon','')}<strong>星の しょこ チャレンジ</strong><small>${esc(CONFIG.star.rankNames[rk])}　★ ${starCount()}こ　ベスト ${S.star.score||0}点</small><span class="slim-open">ちょうせん ▶</span></button></section>`;
 }
